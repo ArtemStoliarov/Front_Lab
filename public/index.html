@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+    <meta name="pt-server" content="1">
+<title>PageTurn — comic and book reader</title>
+<meta name="claude:search" content="PageTurn is a web reader for scanned comics and books, webtoons and digital text books. English and Ukrainian interface, catalog with format and kind filters, three reading modes, library with progress, comments, sign in and admin panel. Similar to MangaDex or Kindle Cloud Reader.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f3ee;--sf:#fff;--tx:#1d1b18;--mu:#6b655c;--ac:#c2410c;--bd:#ded8cd;--rb:#f6f3ee;--rt:#1d1b18;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--sf:#201d18;--tx:#f0ebe2;--mu:#a39b8d;--ac:#fb923c;--bd:#38332b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15130f;--sf:#201d18;--tx:#f0ebe2;--mu:#a39b8d;--ac:#fb923c;--bd:#38332b;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.6rem 1rem}
+.logo{font-weight:800;font-size:1.2rem;text-decoration:none;color:var(--ac)}
+nav{display:flex;gap:.25rem;flex-wrap:wrap;flex:1}
+nav a{padding:.35rem .7rem;border-radius:8px;text-decoration:none;color:var(--mu)}
+nav a[aria-current="page"],nav a:hover{background:var(--bg);color:var(--tx)}
+main{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 3rem}
+h1{font-size:1.7rem;margin:.2rem 0 1rem}h2{font-size:1.2rem;margin:1.6rem 0 .7rem}
+.btn{display:inline-block;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:.45rem .9rem;border-radius:8px;cursor:pointer;font:inherit;text-decoration:none}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:.45rem .6rem;max-width:100%}
+input[type="email"]{border-style:dashed}
+label{display:grid;gap:.25rem;font-size:.9rem;color:var(--mu)}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:end;margin-bottom:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem}
+.card{text-decoration:none;display:block}
+.card img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:10px;border:1px solid var(--bd);transition:transform .2s}
+.card:hover img,.card:focus-visible img{transform:translateY(-4px)}
+.card b{display:block;margin-top:.4rem;line-height:1.25}
+.tag{display:inline-block;font-size:.75rem;padding:.1rem .5rem;border-radius:99px;background:var(--bd);color:var(--mu)}
+.hero{display:flex;flex-wrap:wrap;gap:1.2rem;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:1.2rem;align-items:center}
+.hero img{width:120px;border-radius:8px}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;min-width:200px}.bar i{display:block;height:100%;background:var(--ac)}
+.box{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:1rem}
+.two{display:grid;grid-template-columns:200px 1fr;gap:1.4rem}
+@media(max-width:640px){.two{grid-template-columns:1fr}.two>img{max-width:200px}}
+.two>img{width:100%;border-radius:10px}
+ul.ch{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
+ul.ch li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem .8rem;background:var(--sf);border:1px solid var(--bd);border-radius:8px}
+.cm{border-bottom:1px solid var(--bd);padding:.6rem 0}.cm small{color:var(--mu)}
+table{width:100%;border-collapse:collapse;background:var(--sf)}th,td{border:1px solid var(--bd);padding:.4rem .6rem;text-align:left}
+.err{color:#dc2626}.ok{color:#16a34a}
+@keyframes sp{to{transform:rotate(360deg)}}.spin{display:inline-block;width:1em;height:1em;border:2px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+.tools{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:4;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:.5rem .8rem;margin-bottom:1rem}
+.pages{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pages img{max-width:100%;display:block}
+.txt{margin:0 auto;padding:1.5rem;border-radius:10px;background:var(--rb);color:var(--rt);border:1px solid var(--bd)}
+.txt p{margin:0 0 1em;text-align:justify;hyphens:auto}
+.th-paper{--rb:#faf6ee;--rt:#222}.th-sepia{--rb:#efe0c2;--rt:#4a3722}.th-night{--rb:#0e0e10;--rt:#cfcfd4}
+.about>h2::before{content:"§ ";color:var(--ac)}
+.about p::first-line{font-weight:600}
+#fb-msg{min-height:1.5em}
+.fl-l{float:left;width:180px;margin:0 1rem 1rem 0}.fl-r{float:right;width:180px;margin:0 0 1rem 1rem}.fl-c{float:left;width:140px;margin:0 1rem 1rem 0;border-radius:50%;overflow:hidden}
+.fl-l img,.fl-r img,.fl-c img{width:100%;display:block}.clr{clear:both}
+.rd{--ah:calc(100vh - 210px)}.rd.hc{--ah:calc(100vh - 120px)}.rd.full{--ah:calc(100vh - 135px)}.rd.full.hc{--ah:calc(100vh - 36px)}
+.sp{display:flex;align-items:flex-start;justify-content:safe center;margin:0 auto;overflow-x:auto}.sp img{flex:1 1 0;min-width:0;height:auto;display:block}
+.sp>:first-child{object-position:right center}.sp>:last-child{object-position:left center}
+.fit-both .pages img{width:100%;height:var(--ah);object-fit:contain}.fit-both .sp{width:100%}.fit-both .sp img{height:var(--ah);object-fit:contain}
+.fit-width .pages img{width:100%;height:auto}.fit-width .sp{width:100%}
+.fit-height .pages img{width:auto;height:var(--ah);max-width:none}.fit-height .sp{width:100%}.fit-height .sp img{flex:0 0 auto;width:auto;height:var(--ah)}
+.fit-custom .pages img{width:var(--z);height:auto}.fit-custom .sp{width:var(--z)}
+.tools{align-items:flex-start;gap:.6rem 1.2rem}
+.tg{display:flex;flex-direction:column;gap:.3rem;padding-right:1.2rem;border-right:1px solid var(--bd)}
+.tgl{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mu)}
+.tgr{display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap}.tgr label{min-width:0}
+.tg-end{margin-left:auto;border:0;padding:0}.cnt{min-width:5.5em;text-align:center;padding-bottom:.45rem;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tg{border:0;padding:0;width:100%}.tg-end{margin-left:0}}
+.show-ctl{position:fixed;right:1rem;bottom:1rem;z-index:30;opacity:.55}.show-ctl:hover,.show-ctl:focus-visible{opacity:1}
+.rd:fullscreen,.rd.full{background:var(--bg);overflow:auto;padding:1rem}.rd.full{position:fixed;inset:0;z-index:20}
+.rd.full .tools,.rd:fullscreen .tools{top:0}
+footer{text-align:center;color:var(--mu);padding:2rem 1rem;font-size:.85rem}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const {useState:S,useEffect:E,useContext}=React, html=htm.bind(React.createElement), C=React.createContext();
+const useC=()=>useContext(C);
+const ls={g(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function useLS(k,d){const[v,set]=S(()=>ls.g(k,d));return[v,x=>{set(x);ls.s(k,x)}]}
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+/* [English, Українська] */
+const L={home:["Home","Головна"],catalog:["Catalog","Каталог"],library:["Library","Бібліотека"],about:["About","Про проєкт"],admin:["Admin","Адмін"],signin:["Sign in","Увійти"],signout:["Sign out","Вийти"],theme:["Toggle theme","Перемкнути тему"],lang:["Language","Мова"],nav:["Main navigation","Основна навігація"],
+heroT:["Read everything in one place","Читайте все в одному місці"],heroP:["Scanned comics and books, webtoons and text books in one reader: page, strip and reflow modes.","Скановані комікси та книги, вебтуни й текстові книги в одному рідері: сторінка, стрічка та текст."],openCat:["Open catalog","Відкрити каталог"],
+cont:["Continue reading","Продовжити читання"],chap:["Chapter","Розділ"],page:["Page","Сторінка"],read:["▶ Read","▶ Читати"],newIn:["New in catalog","Нове в каталозі"],
+sec_comic:["Comics","Комікси"],sec_book:["Books","Книги"],sec_web:["Webtoons","Вебтуни"],
+search:["Search","Пошук"],searchPh:["Title or author","Назва або автор"],format:["Format","Формат"],kind:["Kind","Вид"],genre:["Genre","Жанр"],all:["All","Усі"],found:["Found:","Знайдено:"],none:["Nothing found.","Нічого не знайдено."],
+scan:["Scan","Скан"],web:["Webtoon","Вебтун"],text:["Text","Текст"],comic:["Comic","Комікс"],book:["Book","Книга"],
+fantasy:["Fantasy","Фентезі"],comedy:["Comedy","Комедія"],scifi:["Sci-Fi","Sci-Fi"],classic:["Classic","Класика"],poetry:["Poetry","Поезія"],mine:["Mine","Моє"],
+coverOf:["Cover: ","Обкладинка: "],startRead:["Start reading","Почати читання"],contRead:["Continue","Продовжити"],favOn:["★ In favorites","★ В обраному"],favOff:["☆ Add to favorites","☆ В обране"],
+chapters:["Chapters","Розділи"],readArrow:["Read →","Читати →"],comments:["Comments","Коментарі"],yourC:["Your comment","Ваш коментар"],send:["Send","Надіслати"],toComment:["to comment.","щоб коментувати."],toSee:["to see your progress and favorites.","щоб бачити прогрес та обране."],del:["Delete","Видалити"],
+tools:["Reader settings","Налаштування рідера"],font:["Font","Шрифт"],serif:["Serif","Із засічками"],sans:["Sans-serif","Без засічок"],size:["Size","Розмір"],width:["Width","Ширина"],themeL:["Theme","Тема"],paper:["Paper","Папір"],sepia:["Sepia","Сепія"],night:["Night","Ніч"],mode:["Mode","Режим"],strip:["Strip","Стрічка"],zoom:["Zoom","Масштаб"],prev:["← Previous chapter","← Попередній розділ"],next:["Next chapter →","Наступний розділ →"],end:["The end. Back to title","Кінець. До тайтлу"],
+myLib:["My library","Моя бібліотека"],notYet:["Nothing read yet.","Ще нічого не читали."],favs:["Favorites","Обране"],empty:["Empty.","Порожньо."],upload:["Upload your own file","Завантажити власний файл"],upHint:["Page images, .cbz/.zip, .epub or .txt","Зображення сторінок, .cbz/.zip, .epub або .txt"],upKind:["What is it?","Що це?"],added:["File added.","Файл додано."],badFile:["Only images and .txt are supported","Підтримуються лише зображення та .txt"],myUp:["My uploads","Мої завантаження"],upDesc:["Added from your device.","Додано з вашого пристрою."],
+login:["Sign in","Вхід"],register:["Register","Реєстрація"],uname:["Username","Ім’я користувача"],pass:["Password","Пароль"],doReg:["Register","Зареєструватися"],haveAcc:["I already have an account","Вже є акаунт"],newAcc:["Create an account","Створити акаунт"],eName:["Username: 3–20 letters, digits, _ or -","Ім’я: 3–20 літер, цифр, _ або -"],ePass:["Password must have at least 6 characters","Пароль має містити щонайменше 6 символів"],eTaken:["That username is taken","Таке ім’я вже існує"],eBad:["Wrong username or password","Невірне ім’я або пароль"],authNote:["Passwords are stored as SHA-256 hashes. The user named admin gets admin rights.","Паролі зберігаються як SHA-256 хеші. Користувач з іменем admin отримує права адміністратора."],
+adminP:["Admin panel","Адмін-панель"],denied:["Access denied","Доступ заборонено"],needAdmin:["Administrator rights are required.","Потрібні права адміністратора."],addTitle:["Add a title","Додати тайтл"],name:["Title","Назва"],add:["Add","Додати"],users:["Users","Користувачі"],role:["Role","Роль"],moder:["Comment moderation","Модерація коментарів"],noC:["No comments.","Коментарів немає."],byAdmin:["Added by an administrator.","Додано адміністратором."],
+foot:["PageTurn · scans, comics, webtoons and books in one reader. Data is stored in your browser.","PageTurn · скани, комікси, вебтуни та книги в одному рідері. Дані зберігаються у вашому браузері."],
+aboutT:["About PageTurn","Про PageTurn"],aboutP:["PageTurn reads four kinds of material. A scan is a set of page images of a paper comic or book. Webtoons are long vertical strips. Text books reflow to your screen.","PageTurn читає чотири види матеріалів. Скан — набір зображень сторінок паперового коміксу чи книги. Вебтуни — довгі вертикальні стрічки. Текстові книги підлаштовуються під екран."],
+fmts:["Supported formats","Підтримувані формати"],src:["Source","Джерело"],how:["How it reads","Як читається"],r1:["Page by page or as a strip","Посторінково або стрічкою"],r2:["Continuous vertical scroll","Безперервний вертикальний скрол"],r3:["Reflowed text with font and theme","Текст із шрифтом і темою"],
+feats:["Features","Можливості"],f1:["Reading progress and bookmarks","Прогрес читання й закладки"],f2:["Comments under every title","Коментарі під кожним тайтлом"],f3:["Upload your own scans or text","Завантаження власних сканів чи тексту"],
+steps:["How to start","Як почати"],s1:["Create an account","Створіть акаунт"],s2:["Pick a title in the catalog","Оберіть тайтл у каталозі"],s3:["Press Read and choose a mode","Натисніть «Читати» та оберіть режим"],
+mapT:["Click a format on the picture","Натисніть на формат на малюнку"],fb:["Feedback","Зворотний зв’язок"],email:["Email","Електронна пошта"],topic:["Topic","Тема"],tb:["Bug","Помилка"],ti:["Idea","Ідея"],to:["Other","Інше"],msg:["Message","Повідомлення"],thanks:["Thank you! Your message was noted (demo, nothing is sent).","Дякуємо! Повідомлення прийнято (демо, нічого не надсилається)."],
+books:["Get books","Додати книги"],gutT:["Free books (Project Gutenberg)","Безкоштовні книги (Project Gutenberg)"],gutP:["Search public-domain books and add one to read it here.","Шукайте книги у суспільному надбанні та додавайте їх, щоб читати тут."],addRead:["Add & read","Додати й читати"],inLib:["In library","У бібліотеці"],more:["Load more","Завантажити ще"],dlFail:["you can open the book on Project Gutenberg instead","ви можете відкрити книгу на Project Gutenberg"],noTxt:["This book has no plain-text edition","Для цієї книги немає текстової версії"],devT:["Add from your device","Додати з пристрою"],rm:["Remove","Прибрати"],loading:["Loading…","Завантаження…"],timeout:["The service did not respond in time","Сервіс не відповів вчасно"],netErr:["Cannot reach the service (offline or blocked)","Немає зв’язку із сервісом (офлайн або заблоковано)"],noRes:["No results.","Нічого не знайдено."],
+single:["Single page","Одна сторінка"],spread:["Two-page spread","Розворот"],off:["Offset: first page alone","Зсув: перша сторінка окремо"],dir:["Direction","Напрямок"],ltr:["Left to right","Зліва направо"],rtl:["Right to left","Справа наліво"],full:["⛶ Fullscreen","⛶ На весь екран"],gNav:["Navigation","Навігація"],gView:["View","Вигляд"],gSize:["Page size","Розмір сторінки"],gWin:["Window","Вікно"],gType:["Text","Текст"],gLay:["Layout","Оформлення"],finished:["finished","завершено"],nextHint:["Turn the page again to continue.","Перегорніть ще раз, щоб продовжити."],lastCh:["You reached the end of this title.","Це був останній розділ."],lastPg:["← Last page","← Остання сторінка"],
+exitFull:["✕ Exit fullscreen","✕ Вийти з повного екрана"],fit:["Fit","Розмір"],fitBoth:["Whole page","Вся сторінка"],fitW:["Fit width","За шириною"],fitH:["Fit height","За висотою"],fitC:["Custom zoom","Свій масштаб"],hideCtl:["Hide controls (H)","Сховати керування (H)"],showCtl:["Show controls (H)","Показати керування (H)"]};
+const B={en:["Morning came quietly, as if afraid to wake a city still holding its last dreams.","She stared at the letter for a long time, but the words would not form sentences until an old tune came back to her.","The road ran past the river, where the water slowly carried leaves toward the distant sea.","Every step echoed down the empty corridor, and the walls seemed to be listening.","He knew that a real journey begins not on the map but inside the head.","By evening the sky turned pink, and everyone grew a little kinder."],
+uk:["Ранок прийшов тихо, ніби боявся розбудити місто, яке ще бачило останні сни.","Вона довго дивилася на лист, але слова не складалися в речення, поки не згадала старий мотив.","Дорога вела повз річку, де вода повільно несла листя до далекого моря.","Кожен крок відлунював у порожньому коридорі, і здавалося, що стіни слухають.","Він знав, що справжня подорож починається не на карті, а в голові.","Надвечір небо порожевіло, і всі чомусь одразу стали добрішими."]};
+/* f = format (scan|web|text), k = kind (comic|book) */
+const T0=[
+{id:1,f:"scan",k:"comic",n:["Night Watch of Kyiv","Нічна варта Києва"],au:"O. Melnyk",g:"fantasy",h:260,ch:3,d:["Scanned pages of a paper comic about a city that comes alive at night.","Скановані сторінки паперового коміксу про місто, яке оживає вночі."]},
+{id:2,f:"web",k:"comic",n:["The Cat and the Skyscraper","Кіт і хмарочос"],au:"I. Koval",g:"comedy",h:30,ch:4,d:["A webtoon with a continuous vertical strip.","Вебтун з безперервною вертикальною стрічкою."]},
+{id:3,f:"text",k:"book",n:["Letter from the Future","Лист із майбутнього"],au:"L. Shevchuk",g:"scifi",h:160,ch:3,d:["A digital text book with adjustable typography.","Цифрова книга з налаштовуваним текстом."]},
+{id:4,f:"scan",k:"comic",n:["Iron Steppe","Залізний степ"],au:"D. Hnatiuk",g:"scifi",h:10,ch:2,d:["A post-apocalyptic manga in scanned form.","Постапокаліптична манґа у відсканованому вигляді."]},
+{id:5,f:"web",k:"comic",n:["Shadows of the Carpathians","Тіні Карпат"],au:"N. Lys",g:"fantasy",h:300,ch:3,d:["A mystic webtoon about mountain legends.","Містичний вебтун про гірські легенди."]},
+{id:6,f:"text",k:"book",n:["Chronicles of the Old Mill","Хроніки старого млина"],au:"V. Stus-Diak",g:"classic",h:50,ch:4,d:["A chamber novella about a village and time.","Камерна повість про село і час."]},
+{id:7,f:"scan",k:"book",n:["Poems (scanned edition)","Поезії (скан видання)"],au:"Anonymous",g:"poetry",h:80,ch:2,d:["Scanned pages of a paper book, shown as page images.","Скановані сторінки паперової книги у вигляді зображень."]}];
+const svg=s=>"data:image/svg+xml,"+encodeURIComponent(s);
+const hue=(h,s,l)=>`hsl(${h} ${s}% ${l}%)`;
+const cover=(t,name)=>svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 420'><rect width='300' height='420' fill='${hue(t.h,60,30)}'/><circle cx='220' cy='120' r='70' fill='${hue(t.h+40,70,60)}'/><path d='M0 420V300Q90 230 170 300T300 280V420Z' fill='${hue(t.h,50,18)}'/><text x='20' y='60' fill='#fff' font-size='24' font-family='sans-serif' font-weight='700'>${name.slice(0,16).replace(/[<&]/g,"")}</text></svg>`);
+function pg(t,ch,p){const tall=t.f==="web",H=tall?1300:850;let r="";
+ if(t.k==="book"){for(let i=0;i<22;i++)r+=`<rect x='70' y='${80+i*34}' width='${i%7===6?280:460}' height='7' fill='#8a8173'/>`;r+=`<text x='300' y='${H-30}' text-anchor='middle' font-size='18' font-family='serif'>${p}</text>`}
+ else{const n=tall?4:3;for(let i=0;i<n;i++){const hh=(H-20)/n-20,y=20+i*(hh+20);r+=`<rect x='20' y='${y}' width='560' height='${hh}' fill='${hue(t.h+i*35+p*20,55,45+i*5)}' stroke='#111' stroke-width='4'/><circle cx='${120+(i*p*97)%360}' cy='${y+hh/2}' r='${30+i*8}' fill='${hue(t.h+90,60,75)}'/><rect x='${50+i*40}' y='${y+14}' width='230' height='44' rx='20' fill='#fff'/><text x='${64+i*40}' y='${y+42}' font-size='20' font-family='sans-serif'>${ch} · ${p}.${i+1}</text>`}}
+ return svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 ${H}'><rect width='600' height='${H}' fill='#f4efe4'/>${r}</svg>`)}
+const MAP=svg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 140'><g font-family='sans-serif' font-size='20' fill='#fff' text-anchor='middle'><rect width='160' height='140' fill='#7c3aed'/><rect x='160' width='160' height='140' fill='#ea580c'/><rect x='320' width='160' height='140' fill='#0d9488'/><text x='80' y='76'>Scan</text><text x='240' y='76'>Webtoon</text><text x='400' y='76'>Text</text></g></svg>`);
+const gt=(T,id)=>T.find(x=>x.id===id);
+/* Server mode: when served by pageturn-server, /api/* is used; otherwise the app runs on local data. */
+const api=async(p,o)=>{const r=await fetch(p,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...o});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"HTTP "+r.status);return j};
+
+const SP=html`<span className="spin"></span>`;
+const idb=(m,v)=>new Promise((res,rej)=>{try{const o=indexedDB.open("pt2",1);o.onupgradeneeded=()=>o.result.createObjectStore("b",{keyPath:"id"});o.onerror=()=>rej(o.error);o.onsuccess=()=>{const s=o.result.transaction("b",m==="get"?"readonly":"readwrite").objectStore("b"),r=m==="get"?s.getAll():m==="put"?s.put(v):s.delete(v);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}}catch(e){rej(e)}});
+const jf=async(u,type)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error("HTTP "+r.status);return type==="text"?await r.text():await r.json()}finally{clearTimeout(t)}};
+const errMsg=(e,tr)=>e.name==="AbortError"?tr("timeout"):/fetch|network/i.test(e.message)?tr("netErr"):e.message;
+const cleanGut=s=>{const m=s.match(/\*\*\* ?START OF[^\n]*\n([\s\S]*?)\*\*\* ?END OF/);return(m?m[1]:s).replace(/\r/g,"").trim()};
+const chaps=t=>Math.max(1,Math.ceil(t.split(/\n\s*\n/).length/40));
+const ext=n=>(n.split(".").pop()||"").toLowerCase(),MIME={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp"};
+const rdr=(f,m)=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;m==="text"?x.readAsText(f):x.readAsDataURL(f)});
+async function epubText(file){
+ const z=await JSZip.loadAsync(file),rd=n=>z.file(n).async("string"),dp=new DOMParser();
+ const root=dp.parseFromString(await rd("META-INF/container.xml"),"application/xml").querySelector("rootfile").getAttribute("full-path");
+ const dir=root.includes("/")?root.slice(0,root.lastIndexOf("/")+1):"",opf=dp.parseFromString(await rd(root),"application/xml"),man={},out=[];
+ opf.querySelectorAll("manifest > item").forEach(i=>man[i.getAttribute("id")]=i.getAttribute("href"));
+ for(const r of opf.querySelectorAll("spine > itemref")){const h=man[r.getAttribute("idref")],f=h&&z.file(decodeURIComponent(dir+h));if(!f)continue;
+  dp.parseFromString(await f.async("string"),"text/html").querySelectorAll("h1,h2,h3,p,li").forEach(e=>{const t=e.textContent.trim();if(t)out.push(t)})}
+ const ti=opf.getElementsByTagName("dc:title")[0];return{title:ti&&ti.textContent.trim(),text:out.join("\n\n")};
+}
+async function fileToBook(fs,kd,desc,au){
+ const f=fs[0],e=ext(f.name),name=f.name.replace(/\.[^.]+$/,""),base={id:Date.now(),au,g:"mine",k:kd,h:Date.now()%360,d:desc};
+ const mk=(n,text)=>({...base,k:"book",f:"text",n,text,ch:chaps(text)});
+ if(e==="txt")return mk(name,await rdr(f,"text"));
+ if(e==="epub"){const r=await epubText(f);if(!r.text)throw new Error("bad");return mk(r.title||name,r.text)}
+ let imgs;
+ if(e==="cbz"||e==="zip"){const z=await JSZip.loadAsync(f),names=Object.keys(z.files).filter(n=>MIME[ext(n)]&&!z.files[n].dir&&!n.includes("__MACOSX")).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  imgs=await Promise.all(names.map(async n=>"data:"+MIME[ext(n)]+";base64,"+await z.files[n].async("base64")))}
+ else imgs=await Promise.all(fs.filter(x=>x.type.startsWith("image/")).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(x=>rdr(x)));
+ if(!imgs.length)throw new Error("bad");
+ return{...base,f:"scan",n:name,imgs,cover:imgs[0],ch:1};
+}
+
+function Gutenberg({upl,addB,srv}){
+ const{tr,lang}=useC(),[q,setQ]=S(""),[lg,setLg]=S(lang==="uk"?"uk":"en"),[items,setItems]=S([]),[next,setNext]=S(null),[st,setSt]=S("idle"),[err,setErr]=S(""),[adding,setAdding]=S(0),ref=React.useRef();
+ const run=async(url,append)=>{setSt("loading");setErr("");try{const r=await jf(url);setItems(x=>append?[...x,...r.results]:r.results);setNext(r.next);setSt("ok")}catch(e){setErr(errMsg(e,tr));setSt("err")}};
+ const search=e=>{e&&e.preventDefault();const p=[];if(q.trim())p.push("search="+encodeURIComponent(q.trim()));if(lg)p.push("languages="+lg);run("https://gutendex.com/books?"+p.join("&"),false)};
+ E(()=>{search()},[]);
+ E(()=>{if(st!=="ok"||!next||!ref.current)return;const o=new IntersectionObserver(es=>{if(es[0].isIntersecting)run(next,true)},{rootMargin:"200px"});o.observe(ref.current);return()=>o.disconnect()},[st,next]);
+ const add=async b=>{setAdding(b.id);setErr("");
+  try{const f=b.formats,url=f["text/plain; charset=utf-8"]||f["text/plain; charset=us-ascii"]||f["text/plain"];if(!url)throw new Error(tr("noTxt"));
+   const text=cleanGut(await jf(srv?"/api/gutenberg?url="+encodeURIComponent(url):url,"text"));
+   const book={id:Date.now(),f:"text",k:"book",n:b.title,au:b.authors.map(a=>a.name).join("; ")||"—",g:"classic",h:b.id%360,d:"Project Gutenberg #"+b.id,text,ch:chaps(text),gid:b.id};
+   addB(book);location.hash="title-"+book.id;
+  }catch(e){setErr(errMsg(e,tr)+" — "+tr("dlFail"))}finally{setAdding(0)}};
+ return html`<h2>${tr("gutT")}</h2><p style=${{color:"var(--mu)"}}>${tr("gutP")}</p>
+ <form className="row" role="search" onSubmit=${search}><label>${tr("search")}<input type="search" value=${q} onChange=${e=>setQ(e.target.value)} disabled=${st==="loading"}/></label>
+  <label>${tr("lang")}<select value=${lg} onChange=${e=>setLg(e.target.value)} disabled=${st==="loading"}><option value="">${tr("all")}</option><option value="en">English</option><option value="uk">Українська</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
+  <button className="btn pri" disabled=${st==="loading"}>${tr("go")}</button></form>
+ ${err&&html`<p role="alert" className="err">${err}</p>`}
+ ${st==="ok"&&!items.length&&html`<p>${tr("noRes")}</p>`}
+ <ul className="ch">${items.map(b=>{const own=upl.find(x=>x.gid===b.id);return html`<li key=${b.id} style=${{flexWrap:"wrap",alignItems:"center"}}><span><b>${b.title}</b><br/><small style=${{color:"var(--mu)"}}>${b.authors.map(a=>a.name).join("; ")} · ${b.languages.join(", ")} · ↓${b.download_count}</small></span>
+  <span style=${{display:"flex",gap:".4rem"}}><a className="btn" href=${"https://www.gutenberg.org/ebooks/"+b.id} target="_blank" rel="noopener noreferrer">Gutenberg ↗</a>
+  ${own?html`<a className="btn" href=${"#title-"+own.id}>${tr("inLib")}</a>`:html`<button className="btn pri" disabled=${adding!==0} onClick=${()=>add(b)}>${adding===b.id?SP:tr("addRead")}</button>`}</span></li>`})}</ul>
+ ${st==="loading"&&html`<p role="status">${SP} ${tr("loading")}</p>`}
+ ${next&&st==="ok"&&html`<div ref=${ref}><button className="btn" onClick=${()=>run(next,true)}>${tr("more")}</button></div>`}`;
+}
+
+function Books({user,upl,addB,delB,srv}){
+ const{tr,nm}=useC(),[kd,setKd]=S("comic"),[m,setM]=S({t:"",e:false}),[busy,setBusy]=S(false);
+ const onFile=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;setBusy(true);setM({t:"",e:false});
+  try{addB(await fileToBook(fs,kd,tr("upDesc"),user?user.name:"—"));setM({t:tr("added"),e:false})}catch(x){setM({t:tr("badFile"),e:true})}finally{setBusy(false)}};
+ return html`<h1>${tr("books")}</h1><${Gutenberg} upl=${upl} addB=${addB} srv=${srv}/>
+ <h2>${tr("devT")}</h2><div className="box row"><label>${tr("upKind")}<select value=${kd} onChange=${e=>setKd(e.target.value)}><option value="comic">${tr("comic")}</option><option value="book">${tr("book")}</option></select></label>
+  <label>${tr("upHint")}<input type="file" accept="image/*,.txt,.epub,.cbz,.zip" multiple onChange=${onFile} disabled=${busy}/></label>${busy&&SP}<p role="status" className=${m.e?"err":"ok"}>${m.t}</p></div>
+ ${upl.length>0&&html`<h2>${tr("myUp")}</h2><ul className="ch">${upl.map(b=>html`<li key=${b.id}><a href=${"#title-"+b.id}>${nm(b)}</a><button className="btn" onClick=${()=>delB(b.id)}>${tr("rm")}</button></li>`)}</ul>`}`;
+}
+
+function App(){
+ const[hash,setHash]=S(location.hash.slice(1)||"home"),[lang,setLang]=useLS("pt2-lang","en");
+ const[user,setUserS]=useLS("pt2-user",null),[users,setUsers]=useLS("pt2-users",[]);
+ const[cm,setCm]=useLS("pt2-cm",[]),[prog,setProg]=useLS("pt2-prog",{}),[fav,setFav]=useLS("pt2-fav",{}),[extra,setExtra]=useLS("pt2-extra",[]);
+ const[upl,setUpl]=S([]),[dark,setDark]=S(()=>ls.g("pt2-theme","auto")),i=lang==="uk"?1:0;
+ const[srv,setSrv]=S(false),[sT,setST]=S(null);
+ E(()=>{idb("get").then(a=>setUpl(a||[])).catch(()=>{})},[]);
+ const addB=b=>{setUpl(u=>[...u,b]);idb("put",b).catch(()=>{})},delB=id=>{setUpl(u=>u.filter(x=>x.id!==id));idb("del",id).catch(()=>{})};
+ const reload=()=>api("/api/titles?page=1").then(r=>{if(!Array.isArray(r.items))throw 0;setST(r.items.map(x=>({id:x.id,f:x.format,k:x.kind,n:x.name,au:x.author,g:x.genre||"mine",h:x.id*67%360,ch:x.chapters,d:x.descr})));setSrv(true)});
+ E(()=>{if(!document.querySelector('meta[name="pt-server"]'))return;reload().then(()=>api("/api/me").then(u=>setUserS({name:u.name,role:u.role})).catch(()=>setUserS(null))).catch(()=>{})},[]);
+ const tr=k=>L[k]?L[k][i]:k, pick=x=>Array.isArray(x)?x[i]:x, nm=t=>pick(t.n), ds=t=>pick(t.d);
+ E(()=>{const f=()=>{setHash(location.hash.slice(1)||"home");scrollTo(0,0)};addEventListener("hashchange",f);return()=>removeEventListener("hashchange",f)},[]);
+ E(()=>{dark==="auto"?document.documentElement.removeAttribute("data-theme"):document.documentElement.setAttribute("data-theme",dark);ls.s("pt2-theme",dark)},[dark]);
+ E(()=>{document.documentElement.lang=lang},[lang]);
+ const T=srv&&sT?[...sT,...upl]:[...T0,...extra,...upl],[page,a,b,c]=hash.split("-"),id=+a,who=user?user.name:"guest";
+ const mine=fav[who]||[],ctx={T,user,cm,setCm,prog,setProg,fav,setFav,who,mine,srv,reload,upl,addB,delB};
+ const N=(h,l)=>html`<a href=${"#"+h} aria-current=${page===h?"page":undefined}>${tr(l||h)}</a>`;
+ let view;
+ if(page==="catalog")view=html`<${Catalog} ...${ctx}/>`;
+ else if(page==="title"&&gt(T,id))view=html`<${Title} ...${ctx} t=${gt(T,id)}/>`;
+ else if(page==="read"&&gt(T,id))view=html`<${Reader} key=${id+"-"+lang} ...${ctx} t=${gt(T,id)} ch=${+b||1} atEnd=${c==="e"}/>`;
+ else if(page==="library")view=html`<${Library} ...${ctx}/>`;
+ else if(page==="books")view=html`<${Books} ...${ctx}/>`;
+ else if(page==="auth")view=html`<${Auth} users=${users} setUsers=${setUsers} setUser=${setUserS} srv=${srv}/>`;
+ else if(page==="about")view=html`<${About} T=${T}/>`;
+ else if(page==="admin")view=html`<${Admin} ...${ctx} users=${users} setUsers=${setUsers} extra=${extra} setExtra=${setExtra}/>`;
+ else view=html`<${Home} ...${ctx}/>`;
+ return html`<${C.Provider} value=${{tr,nm,ds,lang}}><header>
+  <a className="logo" href="#home">📖 PageTurn</a>
+  <nav aria-label=${tr("nav")}>${N("home")}${N("catalog")}${N("library")}${N("books")}${N("about")}${user&&user.role==="admin"&&N("admin")}</nav>
+  <button className="btn" onClick=${()=>setLang(lang==="en"?"uk":"en")} aria-label=${tr("lang")} title=${tr("lang")}>${lang==="en"?"УК":"EN"}</button>
+  <button className="btn" onClick=${()=>setDark(dark==="dark"?"light":"dark")} aria-label=${tr("theme")}>◐</button>
+  ${user?html`<span>${user.name}</span><button className="btn" onClick=${()=>{srv&&api("/api/logout",{method:"POST"}).catch(()=>{});setUserS(null);location.hash="home"}}>${tr("signout")}</button>`:html`<a className="btn pri" href="#auth">${tr("signin")}</a>`}
+ </header><main>${view}</main><footer>${tr("foot")}</footer><//>`;
+}
+
+function Cards({list}){const{tr,nm}=useC();return html`<div className="grid">${list.map(t=>html`<a key=${t.id} className="card" href=${"#title-"+t.id}><img src=${t.cover||cover(t,nm(t))} alt=${tr("coverOf")+nm(t)} loading="lazy"/><b>${nm(t)}</b><span className="tag">${tr(t.f)}</span> <span className="tag">${tr(t.k)}</span></a>`)}</div>`}
+
+function Home({T,prog}){
+ const{tr,nm}=useC();
+ const last=Object.entries(prog).map(([i,p])=>({t:gt(T,+i),p})).filter(x=>x.t).slice(-1)[0];
+ const sec=[["sec_comic",T.filter(t=>t.k==="comic"&&t.f!=="web")],["sec_web",T.filter(t=>t.f==="web")],["sec_book",T.filter(t=>t.k==="book")]];
+ return html`<h1>${tr("heroT")}</h1>
+ ${last?html`<section className="hero" aria-label=${tr("cont")}><img src=${last.t.cover||cover(last.t,nm(last.t))} alt=""/><div><h2 style=${{margin:0}}>${tr("cont")}: ${nm(last.t)}</h2><p>${tr("chap")} ${last.p.ch}${last.t.f==="text"?"":", "+tr("page").toLowerCase()+" "+last.p.p}</p><a className="btn pri" href=${"#read-"+last.t.id+"-"+last.p.ch}>${tr("read")}</a></div></section>`:html`<section className="hero"><div><h2 style=${{margin:0}}>${tr("heroT")}</h2><p>${tr("heroP")}</p><a className="btn pri" href="#catalog">${tr("openCat")}</a></div></section>`}
+ <h2>${tr("newIn")}</h2><${Cards} list=${T.slice(-6).reverse()}/>
+ ${sec.map(([k,l])=>l.length>0&&html`<div key=${k}><h2>${tr(k)}</h2><${Cards} list=${l.slice(0,5)}/></div>`)}`;
+}
+
+function Catalog({T}){
+ const{tr,nm}=useC(),[q,setQ]=S(""),[f,setF]=S(""),[k,setK]=S(""),[g,setG]=S("");
+ const list=T.filter(t=>(!q||(nm(t)+t.au).toLowerCase().includes(q.toLowerCase()))&&(!f||t.f===f)&&(!k||t.k===k)&&(!g||t.g===g));
+ const sel=(lab,v,set,opts)=>html`<label>${tr(lab)}<select value=${v} onChange=${e=>set(e.target.value)}><option value="">${tr("all")}</option>${opts.map(o=>html`<option key=${o} value=${o}>${tr(o)}</option>`)}</select></label>`;
+ return html`<h1>${tr("catalog")}</h1><form className="row" role="search" onSubmit=${e=>e.preventDefault()}>
+  <label>${tr("search")}<input type="search" value=${q} onChange=${e=>setQ(e.target.value)} placeholder=${tr("searchPh")}/></label>
+  ${sel("format",f,setF,["scan","web","text"])}${sel("kind",k,setK,["comic","book"])}${sel("genre",g,setG,[...new Set(T.map(t=>t.g))])}</form>
+  <p aria-live="polite">${tr("found")} ${list.length}</p>${list.length?html`<${Cards} list=${list}/>`:html`<p>${tr("none")}</p>`}`;
+}
+
+function Title({t,user,cm,setCm,prog,fav,setFav,who,mine,srv}){
+ const{tr,nm,ds}=useC(),[txt,setTxt]=S(""),[sc,setSc]=S([]),ld=()=>srv&&api("/api/titles/"+t.id+"/comments").then(r=>setSc(r.map(c=>({id:c.id,u:c.user,x:c.text,ts:c.ts})))).catch(()=>{}),list=srv?sc:cm.filter(c=>c.tid===t.id),isF=mine.includes(t.id),p=prog[t.id];
+ E(()=>{ld()},[t.id,srv]);
+ const add=async e=>{e.preventDefault();if(!txt.trim())return;if(srv){try{await api("/api/titles/"+t.id+"/comments",{method:"POST",body:JSON.stringify({text:txt.trim()})});setTxt("");ld()}catch(x){}return}setCm([...cm,{id:Date.now(),tid:t.id,u:user.name,x:txt.trim(),ts:new Date().toLocaleString()}]);setTxt("")};
+ return html`<div className="two"><img src=${t.cover||cover(t,nm(t))} alt=${tr("coverOf")+nm(t)}/><div>
+  <h1>${nm(t)}</h1><p><span className="tag">${tr(t.f)}</span> <span className="tag">${tr(t.k)}</span> <span className="tag">${tr(t.g)}</span> · ${t.au}</p><p>${ds(t)}</p>
+  <div className="row"><a className="btn pri" href=${"#read-"+t.id+"-"+(p?p.ch:1)}>${p?tr("contRead"):tr("startRead")}</a>
+  <button className="btn" aria-pressed=${isF} onClick=${()=>{if(!user){location.hash="auth";return}setFav({...fav,[who]:isF?mine.filter(x=>x!==t.id):[...mine,t.id]})}}>${isF?tr("favOn"):tr("favOff")}</button></div>
+ </div></div>
+ <h2>${tr("chapters")}</h2><ul className="ch">${Array.from({length:t.ch},(_,i)=>html`<li key=${i}><span>${tr("chap")} ${i+1}</span><a href=${"#read-"+t.id+"-"+(i+1)}>${tr("readArrow")}</a></li>`)}</ul>
+ <h2>${tr("comments")} (${list.length})</h2>
+ ${user?html`<form onSubmit=${add} className="row"><label style=${{flex:1}}>${tr("yourC")}<textarea rows="3" value=${txt} onChange=${e=>setTxt(e.target.value)} required/></label><button className="btn pri">${tr("send")}</button></form>`:html`<p><a href="#auth">${tr("signin")}</a> ${tr("toComment")}</p>`}
+ ${list.map(c=>html`<div key=${c.id} className="cm"><b>${c.u}</b> <small>${c.ts}</small><p style=${{margin:".2rem 0"}}>${c.x}</p>${user&&(user.role==="admin"||user.name===c.u)&&html`<button className="btn" onClick=${()=>srv?api("/api/comments/"+c.id,{method:"DELETE"}).then(ld).catch(()=>{}):setCm(cm.filter(x=>x.id!==c.id))}>${tr("del")}</button>`}</div>`)}`;
+}
+
+function G({k,cls,children}){const{tr}=useC();return html`<div className=${"tg "+(cls||"")} role="group" aria-label=${tr(k)}><span className="tgl">${tr(k)}</span><div className="tgr">${children}</div></div>`}
+function Reader({t,ch,prog,setProg,atEnd:fromEnd}){
+ const{tr,nm,lang}=useC(),total=t.f==="text"?0:t.imgs?t.imgs.length:t.f==="web"?6:8,sv=prog[t.id]||{};
+ const[p,setP]=S(fromEnd&&total?total:sv.ch===ch?sv.p||1:1),[done,setDone]=S(false),[mode,setMode]=useLS("pt2-mode-"+t.f,t.f==="web"?"strip":"page"),[rtl,setRtl]=useLS("pt2-rtl",false),[off,setOff]=useLS("pt2-off",false);
+ const[zoom,setZoom]=useLS("pt2-zoom",100),[fit,setFit]=useLS("pt2-fit","both"),[hide,setHide]=S(false),[fs,setFs]=useLS("pt2-fs",19),[ff,setFf]=useLS("pt2-ff","Georgia,serif"),[th,setTh]=useLS("pt2-th","paper"),[w,setW]=useLS("pt2-w",680),[full,setFull]=S(false),box=React.useRef();
+ const sp=x=>off?(x===1?1:x%2===0?x:x-1):(x%2===1?x:x-1),s0=sp(p),lone=off&&s0===1;
+ const last=ch>=t.ch,paged=t.f!=="text"&&mode!=="strip";
+ const atStart=mode==="spread"?s0===1:p<=1,atEnd=mode==="spread"?(lone?2:s0+2)>total:p>=total;
+ const goCh=(c,e)=>{location.hash="read-"+t.id+"-"+c+(e?"-e":"")};
+ const fwd=()=>{if(done){if(!last)goCh(ch+1);return}if(atEnd){setDone(true);return}setP(mode==="spread"?Math.min(total,s0===1&&off?2:s0+2):p+1)};
+ const back=()=>{if(done){setDone(false);return}if(atStart){if(ch>1)goCh(ch-1,true);return}setP(mode==="spread"?(off?(s0<=2?1:s0-2):(s0<=1?1:s0-2)):p-1)};
+ const step=d=>d>0?fwd():back(),canF=!(done&&last),canB=!(atStart&&ch===1&&!done);
+ E(()=>{setProg({...prog,[t.id]:{ch,p}})},[p,ch]);
+ const first=React.useRef(true);
+ E(()=>{if(first.current){first.current=false;return}setP(fromEnd&&total?total:1);setDone(false);if(box.current)box.current.scrollTop=0},[ch]);
+ E(()=>{const f=e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==="h"||e.key==="H")setHide(x=>!x);if(e.key==="Escape"&&full&&!document.fullscreenElement)setFull(false);if(!paged)return;if(e.key==="ArrowRight")step(rtl?-1:1);if(e.key==="ArrowLeft")step(rtl?1:-1)};addEventListener("keydown",f);return()=>removeEventListener("keydown",f)},[mode,total,rtl,off,full,p,done,ch]);
+ E(()=>{const f=()=>{if(!document.fullscreenElement)setFull(false)};document.addEventListener("fullscreenchange",f);return()=>document.removeEventListener("fullscreenchange",f)},[]);
+ const toggleFull=async()=>{const on=!full;setFull(on);try{if(on&&box.current.requestFullscreen)await box.current.requestFullscreen();else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}};
+ const src=i=>t.imgs?t.imgs[i-1]:pg(t,tr("chap")+" "+ch,i);
+ const sample=B[lang],paras=t.text?t.text.split(/\n\s*\n/).slice((ch-1)*40,ch*40).map(x=>x.replace(/\s*\n\s*/g," ")):Array.from({length:14},(_,i)=>sample[(i+ch)%sample.length]);
+ const click=e=>{const r=e.currentTarget.getBoundingClientRect(),left=e.clientX<r.left+r.width/2;step(left?(rtl?1:-1):(rtl?-1:1))};
+ const ef=mode==="strip"&&(fit==="both"||fit==="height")?"width":fit;
+ const a=s0,b=lone||s0+1>total?null:s0+1,slots=lone?[null,a]:rtl?[b,a]:[a,b];
+ const pimg=(n,i)=>n?html`<img key=${i} src=${src(n)} alt=${tr("page")+" "+n}/>`:html`<div key=${i} style=${{flex:1}}></div>`;
+ const endBox=html`<div className="box" role="status" aria-live="polite" style=${{textAlign:"center",margin:"1rem auto",maxWidth:480}}>
+  <h2 style=${{margin:"0 0 .4rem"}}>✓ ${tr("chap")} ${ch} ${tr("finished")}</h2>
+  <p style=${{color:"var(--mu)",margin:"0 0 .8rem"}}>${last?tr("lastCh"):paged?tr("nextHint"):""}</p>
+  <div className="row" style=${{justifyContent:"center",marginBottom:0}}>
+   ${paged&&html`<button className="btn" onClick=${()=>setDone(false)}>${tr("lastPg")}</button>`}
+   ${!last?html`<a className="btn pri" href=${"#read-"+t.id+"-"+(ch+1)}>${tr("next")}</a>`:html`<a className="btn pri" href=${"#title-"+t.id}>${tr("end")}</a>`}</div></div>`;
+ const body=t.f==="text"?html`<article className=${"txt th-"+th} style=${{fontSize:fs,fontFamily:ff,maxWidth:w,lineHeight:1.7}}><h2>${tr("chap")} ${ch}</h2>${paras.map((x,i)=>html`<p key=${i}>${x}</p>`)}</article>`
+ :mode==="page"?html`<div className="pages"><img className="clk" src=${src(p)} alt=${tr("page")+" "+p} onClick=${click}/></div>`
+ :mode==="spread"?html`<div className="sp clk" onClick=${click}>${slots.map(pimg)}</div>`
+ :html`<div className="pages">${Array.from({length:total},(_,i)=>html`<img key=${i} src=${src(i+1)} alt=${tr("page")+" "+(i+1)} loading="lazy"/>`)}</div>`;
+ return html`<p><a href=${"#title-"+t.id}>← ${nm(t)}</a> · ${tr("chap")} ${ch} / ${t.ch}</p>
+ <div ref=${box} className=${"rd fit-"+ef+(full?" full":"")+(hide?" hc":"")} style=${{"--z":zoom+"%"}}>
+ ${hide&&html`<button className="btn show-ctl" onClick=${()=>setHide(false)} aria-label=${tr("showCtl")} title=${tr("showCtl")}>☰</button>`}
+ ${!hide&&html`<div className="tools" role="toolbar" aria-label=${tr("tools")}>
+  ${t.f==="text"?html`<${G} k="gType"><label>${tr("font")}<select value=${ff} onChange=${e=>setFf(e.target.value)}><option value="Georgia,serif">${tr("serif")}</option><option value="system-ui,sans-serif">${tr("sans")}</option></select></label>
+    <label>${tr("size")} ${fs}<input type="range" min="14" max="30" value=${fs} onChange=${e=>setFs(+e.target.value)}/></label><//>
+   <${G} k="gLay"><label>${tr("width")} ${w}<input type="range" min="360" max="900" step="20" value=${w} onChange=${e=>setW(+e.target.value)}/></label>
+    <label>${tr("themeL")}<select value=${th} onChange=${e=>setTh(e.target.value)}><option value="paper">${tr("paper")}</option><option value="sepia">${tr("sepia")}</option><option value="night">${tr("night")}</option></select></label><//>`
+  :html`${paged&&html`<${G} k="gNav"><button className="btn" aria-label="←" disabled=${rtl?!canF:!canB} onClick=${()=>step(rtl?1:-1)}>←</button><span className="cnt" aria-live="polite">${done?"✓":(mode==="spread"?s0+(b?"–"+b:""):p)+" / "+total}</span><button className="btn" aria-label="→" disabled=${rtl?!canB:!canF} onClick=${()=>step(rtl?-1:1)}>→</button><//>`}
+   <${G} k="gView"><label>${tr("mode")}<select value=${mode} onChange=${e=>{setMode(e.target.value);setDone(false)}}><option value="page">${tr("single")}</option><option value="spread">${tr("spread")}</option><option value="strip">${tr("strip")}</option></select></label>
+    ${mode!=="strip"&&html`<label>${tr("dir")}<select value=${rtl?"rtl":"ltr"} onChange=${e=>setRtl(e.target.value==="rtl")}><option value="ltr">${tr("ltr")}</option><option value="rtl">${tr("rtl")}</option></select></label>`}
+    ${mode==="spread"&&html`<label style=${{display:"flex",gap:".4rem",alignItems:"center",paddingBottom:".5rem"}}><input type="checkbox" checked=${off} onChange=${e=>setOff(e.target.checked)}/>${tr("off")}</label>`}<//>
+   <${G} k="gSize"><label>${tr("fit")}<select value=${fit} onChange=${e=>setFit(e.target.value)}><option value="both">${tr("fitBoth")}</option><option value="width">${tr("fitW")}</option><option value="height">${tr("fitH")}</option><option value="custom">${tr("fitC")}</option></select></label>
+    <label>${tr("zoom")} ${zoom}%<input type="range" min="30" max="250" step="10" value=${zoom} disabled=${ef!=="custom"} onChange=${e=>setZoom(+e.target.value)}/></label><//>`}
+  <${G} k="gWin" cls="tg-end"><button className="btn" onClick=${toggleFull}>${full?tr("exitFull"):tr("full")}</button><button className="btn" onClick=${()=>setHide(true)}>${tr("hideCtl")}</button><//>
+ </div>`}
+ ${!paged?html`${body}${endBox}`:done?endBox:body}
+ <div className="row" style=${{justifyContent:"center",marginTop:"1.2rem"}}>
+  ${ch>1&&html`<a className="btn" href=${"#read-"+t.id+"-"+(ch-1)}>${tr("prev")}</a>`}
+  ${paged&&!done&&!last&&html`<a className="btn" href=${"#read-"+t.id+"-"+(ch+1)}>${tr("next")}</a>`}</div></div>`;
+}
+
+function Library({T,user,mine,prog,upl}){
+ const{tr,nm}=useC();
+ if(!user)return html`<h1>${tr("library")}</h1><p><a href="#auth">${tr("signin")}</a> ${tr("toSee")}</p>`;
+ const cont=Object.entries(prog).map(([i,p])=>({t:gt(T,+i),p})).filter(x=>x.t);
+ return html`<h1>${tr("myLib")}</h1><h2>${tr("cont")}</h2>
+ ${cont.length?html`<ul className="ch">${cont.map(({t,p})=>html`<li key=${t.id}><span>${nm(t)}<div className="bar" style=${{marginTop:6}}><i style=${{width:Math.min(100,p.ch/t.ch*100)+"%"}}></i></div></span><a href=${"#read-"+t.id+"-"+p.ch}>${tr("chap")} ${p.ch} →</a></li>`)}</ul>`:html`<p>${tr("notYet")}</p>`}
+ <h2>${tr("favs")}</h2>${mine.length?html`<${Cards} list=${T.filter(t=>mine.includes(t.id))}/>`:html`<p>${tr("empty")}</p>`}
+ <h2>${tr("myUp")}</h2>${upl.length?html`<${Cards} list=${upl}/>`:html`<p>${tr("empty")}</p>`}
+ <p><a className="btn pri" href="#books">${tr("books")}</a></p>`;
+}
+
+function Auth({users,setUsers,setUser,srv}){
+ const{tr}=useC(),[reg,setReg]=S(false),[n,setN]=S(""),[pw,setPw]=S(""),[err,setErr]=S("");
+ const go=async e=>{e.preventDefault();setErr("");const nm=n.trim();
+  if(!/^[\wа-яіїєґ-]{3,20}$/i.test(nm))return setErr(tr("eName"));
+  if(pw.length<6)return setErr(tr("ePass"));
+  if(srv){try{const body=JSON.stringify({name:nm,password:pw});if(reg)await api("/api/register",{method:"POST",body});const u=await api("/api/login",{method:"POST",body});setUser({name:u.name,role:u.role});location.hash="library"}catch(x){setErr(x.message)}return}
+  const h=await sha(nm+":"+pw),u=users.find(x=>x.name===nm);
+  if(reg){if(u)return setErr(tr("eTaken"));const nu={name:nm,h,role:nm==="admin"?"admin":"user"};setUsers([...users,nu]);setUser({name:nm,role:nu.role});location.hash="library"}
+  else{if(!u||u.h!==h)return setErr(tr("eBad"));setUser({name:u.name,role:u.role});location.hash="library"}};
+ return html`<h1>${reg?tr("register"):tr("login")}</h1><form className="box" style=${{maxWidth:380,display:"grid",gap:".8rem"}} onSubmit=${go}>
+  <label>${tr("uname")}<input value=${n} onChange=${e=>setN(e.target.value)} autoComplete="username" required/></label>
+  <label>${tr("pass")}<input type="password" value=${pw} onChange=${e=>setPw(e.target.value)} autoComplete=${reg?"new-password":"current-password"} required/></label>
+  <p className="err" role="alert">${err}</p><button className="btn pri">${reg?tr("doReg"):tr("signin")}</button>
+  <button type="button" className="btn" onClick=${()=>{setReg(!reg);setErr("")}}>${reg?tr("haveAcc"):tr("newAcc")}</button>
+  <small style=${{color:"var(--mu)"}}>${tr("authNote")}</small></form>`;
+}
+
+function About({T}){
+ const{tr,nm}=useC(),[m,setM]=S("");
+ const five=T.slice(0,5);
+ return html`<div className="about"><h1>${tr("aboutT")}</h1>
+ <div className="fl-l"><img src=${cover(five[0],nm(five[0]))} alt=""/></div><div className="fl-r"><img src=${cover(five[1],nm(five[1]))} alt=""/></div><div className="fl-c"><img src=${cover(five[2],nm(five[2]))} alt=""/></div>
+ <p id="about-note">${tr("aboutP")}</p><div className="clr"></div>
+ <h2>${tr("mapT")}</h2><img src=${MAP} usemap="#fm" alt=${tr("fmts")} style=${{maxWidth:"100%"}}/>
+ <map name="fm"><area shape="rect" coords="0,0,160,140" href="#catalog" alt=${tr("scan")}/><area shape="rect" coords="160,0,320,140" href="#catalog" alt=${tr("web")}/><area shape="rect" coords="320,0,480,140" href="#catalog" alt=${tr("text")}/></map>
+ <h2>${tr("fmts")}</h2><div style=${{overflowX:"auto"}}><table><caption className="clr" style=${{textAlign:"left",padding:".3rem 0"}}>${tr("fmts")}</caption><thead><tr><th scope="col">${tr("format")}</th><th scope="col">${tr("src")}</th><th scope="col">${tr("how")}</th></tr></thead><tbody>
+  <tr><td>${tr("scan")}</td><td>CBZ, JPG, PNG, PDF</td><td>${tr("r1")}</td></tr><tr><td>${tr("web")}</td><td>PNG, JPG</td><td>${tr("r2")}</td></tr><tr><td>${tr("text")}</td><td>EPUB, TXT</td><td>${tr("r3")}</td></tr></tbody></table></div>
+ <h2>${tr("feats")}</h2><ul><li>${tr("f1")}</li><li>${tr("f2")}</li><li>${tr("f3")}</li></ul>
+ <h2>${tr("steps")}</h2><ol><li>${tr("s1")}</li><li>${tr("s2")}</li><li>${tr("s3")}</li></ol>
+ <h2>${tr("fb")}</h2><form className="box" style=${{maxWidth:480,display:"grid",gap:".7rem"}} onSubmit=${e=>{e.preventDefault();setM(tr("thanks"));e.target.reset()}}>
+  <label>${tr("uname")}<input type="text" name="n" required/></label><label>${tr("email")}<input type="email" name="e" required/></label>
+  <label>${tr("topic")}<select name="t"><option>${tr("tb")}</option><option>${tr("ti")}</option><option>${tr("to")}</option></select></label>
+  <label>${tr("msg")}<textarea name="m" rows="3" required></textarea></label><button className="btn pri">${tr("send")}</button><p id="fb-msg" role="status" className="ok">${m}</p></form></div>`;
+}
+
+function Admin({user,users:U0,setUsers,cm:C0,setCm,extra,setExtra,T,srv,reload}){
+ const{tr,nm}=useC(),[f,setF]=S({name:"",f:"scan",k:"comic",g:"fantasy"}),[su,setSu]=S([]),[sc,setSc]=S([]);
+ const ld=()=>{if(srv){api("/api/users").then(setSu).catch(()=>{});api("/api/comments").then(r=>setSc(r.map(c=>({id:c.id,tid:c.title_id,u:c.user,x:c.text,ts:c.ts})))).catch(()=>{})}};
+ E(()=>{ld()},[srv]);const users=srv?su:U0,cm=srv?sc:C0;
+ if(!user||user.role!=="admin")return html`<h1>${tr("denied")}</h1><p>${tr("needAdmin")}</p>`;
+ const add=async e=>{e.preventDefault();if(!f.name.trim())return;if(srv){try{await api("/api/titles",{method:"POST",body:JSON.stringify({name:f.name.trim(),author:"PageTurn",format:f.f,kind:f.k,genre:f.g,chapters:3,descr:tr("byAdmin")})});setF({...f,name:""});reload()}catch(x){}return}setExtra([...extra,{id:200+extra.length,f:f.f,k:f.k,n:f.name.trim(),au:"PageTurn",g:f.g,h:Math.floor(Math.random()*360),ch:3,d:tr("byAdmin")}]);setF({...f,name:""})};
+ const sel=(key,opts)=>html`<select value=${f[key]} onChange=${e=>setF({...f,[key]:e.target.value})}>${opts.map(o=>html`<option key=${o} value=${o}>${tr(o)}</option>`)}</select>`;
+ return html`<h1>${tr("adminP")}</h1>
+ <h2>${tr("addTitle")}</h2><form className="row" onSubmit=${add}><label>${tr("name")}<input value=${f.name} onChange=${e=>setF({...f,name:e.target.value})} required/></label>
+  <label>${tr("format")}${sel("f",["scan","web","text"])}</label><label>${tr("kind")}${sel("k",["comic","book"])}</label><label>${tr("genre")}${sel("g",["fantasy","comedy","scifi","classic","poetry"])}</label><button className="btn pri">${tr("add")}</button></form>
+ ${!srv&&extra.length>0&&html`<ul className="ch">${extra.map(t=>html`<li key=${t.id}><span>${nm(t)}</span><button className="btn" onClick=${()=>setExtra(extra.filter(x=>x.id!==t.id))}>${tr("del")}</button></li>`)}</ul>`}
+ <h2>${tr("users")} (${users.length})</h2><div style=${{overflowX:"auto"}}><table><thead><tr><th>${tr("uname")}</th><th>${tr("role")}</th><th></th></tr></thead><tbody>
+ ${users.map(u=>html`<tr key=${u.name}><td>${u.name}</td><td>${u.role}</td><td>${u.role!=="admin"&&html`<button className="btn" onClick=${()=>srv?api("/api/users/"+u.name,{method:"DELETE"}).then(ld).catch(()=>{}):setUsers(users.filter(x=>x.name!==u.name))}>${tr("del")}</button>`}</td></tr>`)}</tbody></table></div>
+ <h2>${tr("moder")} (${cm.length})</h2>${cm.length?cm.map(c=>html`<div key=${c.id} className="cm"><b>${c.u}</b> → ${(gt(T,c.tid)?nm(gt(T,c.tid)):"")} <small>${c.ts}</small><p style=${{margin:".2rem 0"}}>${c.x}</p><button className="btn" onClick=${()=>srv?api("/api/comments/"+c.id,{method:"DELETE"}).then(ld).catch(()=>{}):setCm(cm.filter(x=>x.id!==c.id))}>${tr("del")}</button></div>`):html`<p>${tr("noC")}</p>`}`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+</script>
+</body>
+</html>
